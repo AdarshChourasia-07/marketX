@@ -1,0 +1,27 @@
+# Local Jenkins for MarketX CI. Separate from the app stack on purpose:
+#   docker compose -f infra/jenkins/docker-compose.jenkins.yml up -d --build
+# Then open http://localhost:8080
+name: marketx-ci
+
+services:
+  jenkins:
+    build: .
+    image: marketx/jenkins:lts-jdk21
+    container_name: marketx-jenkins
+    # root so the container can use the Docker socket. Fine on a personal laptop; on a shared
+    # server you would add the jenkins user to the socket's group instead.
+    user: root
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      JAVA_OPTS: "-Xmx1g -Djenkins.install.runSetupWizard=true"
+    volumes:
+      - jenkins-home:/var/jenkins_home          # jobs, build history, plugins, credentials
+      - maven-repo:/root/.m2                     # Maven downloads, kept between builds
+      - /var/run/docker.sock:/var/run/docker.sock
+    mem_limit: 2g
+
+volumes:
+  jenkins-home:
+  maven-repo:
