@@ -61,6 +61,15 @@
     </dependencies>
   </dependencyManagement>
 
+  <!-- JUnit 5, AssertJ and Mockito for every module's unit tests -->
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
   <build>
     <pluginManagement>
       <plugins>
