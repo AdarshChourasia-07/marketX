@@ -1,0 +1,19 @@
+# syntax=docker/dockerfile:1.7
+# One image holds every Spring Boot service; the SERVICE env var picks which jar runs.
+# Building once keeps a 16 GB laptop from running nine Maven builds in parallel.
+
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /src
+COPY pom.xml .
+COPY common common
+COPY services services
+RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp package -DskipTests
+RUN mkdir /out && for d in services/*/; do n=$(basename "$d"); cp "$d/target/$n.jar" /out/; done
+
+FROM eclipse-temurin:21-jre
+RUN groupadd -r app && useradd -r -g app app && mkdir -p /data/files && chown -R app:app /data
+WORKDIR /app
+COPY --from=build /out/*.jar /app/
+USER app
+ENV JAVA_OPTS=""
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/${SERVICE}.jar"]

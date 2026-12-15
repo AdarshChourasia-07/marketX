@@ -1,0 +1,9 @@
+# Attach IntelliJ's debugger to a service running in Docker.
+#   docker compose -f docker-compose.yml -f docker-compose.debug.yml up -d order-service
+# IntelliJ: Run > Edit Configurations > + Remote JVM Debug > host localhost, port 5005.
+# Change "order-service" below to debug a different service (one at a time).
+services:
+  order-service:
+    environment:
+      JAVA_TOOL_OPTIONS: "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
+    ports: ["5005:5005"]

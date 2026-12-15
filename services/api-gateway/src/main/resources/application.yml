@@ -1,0 +1,96 @@
+server:
+  port: 8091
+
+spring:
+  application:
+    name: api-gateway
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Public keys published by auth-service; the gateway caches them.
+          jwk-set-uri: ${AUTH_JWKS_URI:http://auth-service:8090/api/v1/auth/.well-known/jwks.json}
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          # Paths are forwarded unchanged. One route per path pattern keeps the config simple.
+          routes:
+            - id: auth
+              uri: ${AUTH_URI:http://auth-service:8090}
+              predicates:
+                - Path=/api/v1/auth/**
+            - id: users
+              uri: ${AUTH_URI:http://auth-service:8090}
+              predicates:
+                - Path=/api/v1/users/**
+            - id: admin-users
+              uri: ${AUTH_URI:http://auth-service:8090}
+              predicates:
+                - Path=/api/v1/admin/users/**
+            - id: wallet
+              uri: ${WALLET_URI:http://wallet-service:8092}
+              predicates:
+                - Path=/api/v1/wallet/**
+            - id: market
+              uri: ${MARKET_URI:http://market-service:8095}
+              predicates:
+                - Path=/api/v1/market/**
+            - id: admin-companies
+              uri: ${MARKET_URI:http://market-service:8095}
+              predicates:
+                - Path=/api/v1/admin/companies/**
+            - id: admin-holidays
+              uri: ${MARKET_URI:http://market-service:8095}
+              predicates:
+                - Path=/api/v1/admin/holidays/**
+            - id: admin-market
+              uri: ${MARKET_URI:http://market-service:8095}
+              predicates:
+                - Path=/api/v1/admin/market/**
+            - id: orders
+              uri: ${ORDER_URI:http://order-service:8093}
+              predicates:
+                - Path=/api/v1/orders/**
+            - id: admin-orders
+              uri: ${ORDER_URI:http://order-service:8093}
+              predicates:
+                - Path=/api/v1/admin/orders/**
+            - id: portfolio
+              uri: ${PORTFOLIO_URI:http://portfolio-service:8094}
+              predicates:
+                - Path=/api/v1/portfolio/**
+            - id: watchlists
+              uri: ${PORTFOLIO_URI:http://portfolio-service:8094}
+              predicates:
+                - Path=/api/v1/watchlists/**
+            - id: ipos
+              uri: ${IPO_URI:http://ipo-service:8096}
+              predicates:
+                - Path=/api/v1/ipos/**
+            - id: admin-ipos
+              uri: ${IPO_URI:http://ipo-service:8096}
+              predicates:
+                - Path=/api/v1/admin/ipos/**
+            - id: notifications
+              uri: ${NOTIFICATION_URI:http://notification-service:8097}
+              predicates:
+                - Path=/api/v1/notifications/**
+            - id: reports
+              uri: ${INTEGRATION_URI:http://integration-service:8098}
+              predicates:
+                - Path=/api/v1/reports/**
+            - id: admin-reports
+              uri: ${INTEGRATION_URI:http://integration-service:8098}
+              predicates:
+                - Path=/api/v1/admin/reports/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO

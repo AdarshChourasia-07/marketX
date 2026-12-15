@@ -1,0 +1,5 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/common/001-common-tables.sql
+  - include:
+      file: db/changelog/auth/001-auth-tables.sql
